@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Buku;
+use App\Models\Book;
 
 class BukuSeeder extends Seeder
 {
@@ -13,6 +13,6 @@ class BukuSeeder extends Seeder
      */
     public function run(): void
     {
-        Buku::factory(10)->create();
+        Book::factory(10)->create();
     }
 }
