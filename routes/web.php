@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\BookController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\BukuController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/buku', [BukuController::class, 'index'])->name('index.buku');
+Route::resource('/books', BookController::class);

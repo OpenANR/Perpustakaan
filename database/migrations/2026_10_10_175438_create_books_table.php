@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->integer('status')->unsigned()->nullable();
+            $table->enum('status', ['tersedia', 'dipinjam'])->nullable();
+            $table->string('cover_image')->nullable();
             $table->timestamps();
         });
     }
