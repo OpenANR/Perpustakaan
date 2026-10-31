@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BookAdded;
 use Illuminate\Http\Request;
 use App\Models\Book;
 use Illuminate\Support\Facades\Storage;
@@ -9,6 +10,7 @@ use Intervation\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Http\Resources\JsonApi\RelationResolver;
 use Intervention\Image\ImageManager as ImageImageManager;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class BookController extends Controller
 {
@@ -35,7 +37,7 @@ class BookController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title'          => 'required|string|max:255',
+            'title'         => 'required|string|max:255',
             'description'   => 'nullable|string',
             'status'        => 'required',
             'cover_image'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -66,7 +68,9 @@ class BookController extends Controller
             $data['cover_image'] = $path;
         }
 
-        Book::create($data);
+        $book = Book::create($data);
+
+        event(new BookAdded($book));
 
         return redirect()->back()->with('success', 'Buku berhasil ditambahkan!');
     }
@@ -100,6 +104,21 @@ class BookController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $book = Book::findOrFail($id);
+
+        if ($book->cover_image && Storage::disk('public')->exists($book->cover_image)) {
+            Storage::disk('public')->delete($book->cover_image);
+        };
+
+        $book->delete();
+        return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus');
+    }
+
+    public function print($id){
+        $book = Book::findOrFail($id);
+
+        $pdf = Pdf::loadView('books.pdf', compact('book'));
+
+        return $pdf->download('detail-buku-' . $book->id . '.pdf');
     }
 }

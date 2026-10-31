@@ -8,3 +8,4 @@ Route::get('/', function () {
 });
 
 Route::resource('/books', BookController::class);
+Route::get('/books/{id}/print', [BookController::class, 'print'])->name('books.print');
