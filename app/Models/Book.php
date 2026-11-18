@@ -8,5 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class Book extends Model
 {
     use HasFactory;
-    protected $fillable = ['title', 'description', 'status', 'cover_image'];
+    protected $fillable = ['title', 'description', 'status', 'cover_image', 'category_id'];
+
+    public function category() {
+        return $this->belongsTo(Category::class);
+    }
 }
